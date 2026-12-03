@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>고정비·구독 D-Day 보드 · daymoro : 다시, 오늘 가계부</title>
+  <style>
+    :root {
+      --bg: #F7F7F5;
+      --card: #FFFFFF;
+      --surface: #EFEFED;
+      --text: #191919;
+      --text-sub: #5A5F64;
+      --primary: #191919;
+      --secondary: #2F3437;
+      --border: #D9D9D9;
+      --danger: #DC2626;
+      --danger-soft: #FEE2E2;
+      --warn: #D97706;
+      --radius: 14px;
+    }
+    [data-theme="sage"] {
+      --bg: #F7F6F2;
+      --card: #FFFFFF;
+      --surface: #E8F0EB;
+      --text: #22332A;
+      --text-sub: #5B7065;
+      --primary: #3F5E4D;
+      --secondary: #7FA88E;
+      --border: #D4E2D9;
+    }
+    [data-theme="oat"] {
+      --bg: #FAF7F2;
+      --card: #FFFFFF;
+      --surface: #EFE7DC;
+      --text: #3E3227;
+      --text-sub: #7C6A58;
+      --primary: #5C4B3B;
+      --secondary: #A66B3F;
+      --border: #E2D5C5;
+    }
+    [data-mode="dark"] {
+      --bg: #191919;
+      --card: #222222;
+      --surface: #2C2C2C;
+      --text: #F2F2F0;
+      --text-sub: #A3A3A0;
+      --border: #383838;
+      --danger-soft: #3F1D1D;
+    }
+    [data-mode="dark"][data-theme="mono"] {
+      --primary: #F2F2F0;
+      --secondary: #9A9FA5;
+    }
+    [data-mode="dark"][data-theme="sage"] {
+      --bg: #161C18;
+      --card: #1E2722;
+      --surface: #26332C;
+      --primary: #8FC0A2;
+      --secondary: #68947A;
+      --border: #314238;
+    }
+    [data-mode="dark"][data-theme="oat"] {
+      --bg: #1C1815;
+      --card: #26201B;
+      --surface: #332A23;
+      --primary: #D4A373;
+      --secondary: #B57F50;
+      --border: #42362D;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 12px;
+      line-height: 1.45;
+    }
+    .widget {
+      max-width: 440px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .header h1 { font-size: 14px; font-weight: 700; letter-spacing: -0.02em; }
+    .header .sub { font-size: 11px; color: var(--text-sub); }
+    .controls { display: flex; gap: 5px; }
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .sum-box {
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .sum-label { font-size: 10px; color: var(--text-sub); }
+    .sum-val { font-size: 15px; font-weight: 800; margin-top: 2px; }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+    .item-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--card);
+    }
+    .item-card.urgent {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+    .item-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .dday-badge {
+      flex-shrink: 0;
+      min-width: 46px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 7px;
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+    }
+    .item-card.urgent .dday-badge {
+      background: var(--danger);
+      color: #fff;
+    }
+    .item-info { min-width: 0; }
+    .item-name {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .item-meta {
+      font-size: 10px;
+      color: var(--text-sub);
+    }
+    .review-tag {
+      display: inline-block;
+      margin-left: 4px;
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--warn);
+    }
+    .item-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .item-amount {
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .del-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      cursor: pointer;
+      font-size: 13px;
+      padding: 2px 4px;
+    }
+    .del-btn:hover { color: var(--danger); }
+
+    details {
+      border-top: 1px dashed var(--border);
+      padding-top: 8px;
+    }
+    summary {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-sub);
+      cursor: pointer;
+      user-select: none;
+    }
+    .add-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .add-form input, .add-form select {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 11px;
+    }
+    .add-btn {
+      grid-column: span 2;
+      border: none;
+      background: var(--primary);
+      color: var(--card);
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    [data-mode="dark"][data-theme="mono"] .add-btn { color: #191919; }
+
+    .footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text);
+      color: var(--card);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+    .brand-sig {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 10px;
+      color: var(--text-sub);
+      opacity: 0.72;
+      text-align: center;
+      letter-spacing: 0.01em;
+    }
+  </style>
+</head>
+<body>
+  <div class="widget">
+    <div class="header">
+      <div>
+        <h1>고정비·구독 D-Day 보드</h1>
+        <div class="sub">D-3 이하 자동 경고 · 결제일 순 정렬</div>
+      </div>
+      <div class="controls">
+        <button class="icon-btn" id="themeBtn">모노</button>
+        <button class="icon-btn" id="modeBtn">다크</button>
+      </div>
+    </div>
+
+    <div class="summary">
+      <div class="sum-box">
+        <div class="sum-label">월 고정비 합계 (유지)</div>
+        <div class="sum-val" id="monthlySum">₩0</div>
+      </div>
+      <div class="sum-box">
+        <div class="sum-label">연간 환산액</div>
+        <div class="sum-val" id="annualSum">₩0</div>
+      </div>
+    </div>
+
+    <div class="list" id="itemList"></div>
+
+    <details>
+      <summary>+ 고정비/구독 추가 · JSON 백업</summary>
+      <form class="add-form" id="addForm">
+        <input type="text" id="fName" placeholder="항목명 (예: 넷플릭스)" required />
+        <input type="number" id="fDay" placeholder="결제일 (1~31)" min="1" max="31" required />
+        <input type="number" id="fAmount" placeholder="결제 금액 (원)" min="0" step="100" required />
+        <select id="fCycle">
+          <option value="매월">매월</option>
+          <option value="매년">매년</option>
+        </select>
+        <button type="submit" class="add-btn">항목 추가</button>
+      </form>
+      <div class="footer">
+        <button class="icon-btn" id="exportBtn">JSON 백업</button>
+        <button class="icon-btn" id="importBtn">복원</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" />
+      </div>
+    </details>
+    <div class="brand-sig">daymoro — Quiet Place for your day, and all your tomorrows.</div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "budget_os_2027_widget3_v1";
+    const THEMES = ["mono", "sage", "oat"];
+    const THEME_NAMES = { mono: "모노", sage: "세이지", oat: "오트" };
+
+    const DEFAULT_ITEMS = [
+      { id: "1", name: "월세", category: "주거", cycle: "매월", day: 25, amount: 550000, active: true, review: false },
+      { id: "2", name: "통신비 (알뜰폰)", category: "통신/공과금", cycle: "매월", day: 15, amount: 28000, active: true, review: false },
+      { id: "3", name: "넷플릭스 스탠다드", category: "구독/OTT", cycle: "매월", day: 5, amount: 13500, active: true, review: false },
+      { id: "4", name: "아이클라우드+ 200GB", category: "구독/OTT", cycle: "매월", day: 12, amount: 4400, active: true, review: false },
+      { id: "5", name: "유튜브 프리미엄", category: "구독/OTT", cycle: "매월", day: 3, amount: 14900, active: true, review: true }
+    ];
+
+    const params = new URLSearchParams(window.location.search);
+    const paramTheme = THEMES.includes(params.get("theme")) ? params.get("theme") : null;
+    const paramMode = ["light", "dark"].includes(params.get("mode")) ? params.get("mode") : null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { theme: "mono", mode: "light", items: DEFAULT_ITEMS };
+    }
+
+    const state = loadState();
+    if (paramTheme) state.theme = paramTheme;
+    if (paramMode) state.mode = paramMode;
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    function formatKRW(n) {
+      return "₩" + Math.round(n).toLocaleString("ko-KR");
+    }
+
+    function daysUntilBilling(day) {
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const curYear = today.getFullYear();
+      const curMonth = today.getMonth();
+
+      const lastDayCur = new Date(curYear, curMonth + 1, 0).getDate();
+      let target = new Date(curYear, curMonth, Math.min(day, lastDayCur));
+
+      if (target < today) {
+        const nextMonth = curMonth + 1;
+        const lastDayNext = new Date(curYear, nextMonth + 1, 0).getDate();
+        target = new Date(curYear, nextMonth, Math.min(day, lastDayNext));
+      }
+      return Math.round((target - today) / (1000 * 60 * 60 * 24));
+    }
+
+    function render() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      document.documentElement.setAttribute("data-mode", state.mode);
+      document.getElementById("themeBtn").textContent = THEME_NAMES[state.theme];
+      document.getElementById("modeBtn").textContent = state.mode === "dark" ? "라이트" : "다크";
+
+      const activeItems = (state.items || []).filter((it) => it.active !== false);
+      let monthlySum = 0;
+      let annualSum = 0;
+      activeItems.forEach((it) => {
+        const amt = Number(it.amount) || 0;
+        if (it.cycle === "매월") {
+          monthlySum += amt;
+          annualSum += amt * 12;
+        } else {
+          monthlySum += Math.round(amt / 12);
+          annualSum += amt;
+        }
+      });
+
+      document.getElementById("monthlySum").textContent = formatKRW(monthlySum);
+      document.getElementById("annualSum").textContent = formatKRW(annualSum);
+
+      const sorted = [...activeItems]
+        .map((it) => ({ ...it, dday: daysUntilBilling(Number(it.day) || 1) }))
+        .sort((a, b) => a.dday - b.dday);
+
+      const listEl = document.getElementById("itemList");
+      listEl.innerHTML = "";
+      sorted.forEach((it) => {
+        const card = document.createElement("div");
+        card.className = "item-card" + (it.dday <= 3 ? " urgent" : "");
+        const dLabel = it.dday === 0 ? "D-Day" : `D-${it.dday}`;
+        card.innerHTML = `
+          <div class="item-left">
+            <span class="dday-badge">${dLabel}</span>
+            <div class="item-info">
+              <div class="item-name">${it.name}${it.review ? '<span class="review-tag">해지검토</span>' : ""}</div>
+              <div class="item-meta">${it.cycle} ${it.day}일 결제</div>
+            </div>
+          </div>
+          <div class="item-right">
+            <span class="item-amount">${formatKRW(it.amount)}</span>
+            <button class="del-btn" title="삭제" data-id="${it.id}">✕</button>
+          </div>
+        `;
+        card.querySelector(".del-btn").addEventListener("click", () => {
+          state.items = state.items.filter((x) => x.id !== it.id);
+          render();
+          showToast(`'${it.name}' 삭제됨`);
+        });
+        listEl.appendChild(card);
+      });
+
+      saveState();
+    }
+
+    document.getElementById("addForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("fName").value.trim();
+      const day = Math.min(31, Math.max(1, Number(document.getElementById("fDay").value) || 1));
+      const amount = Math.max(0, Number(document.getElementById("fAmount").value) || 0);
+      const cycle = document.getElementById("fCycle").value;
+      if (!name) return;
+      state.items.push({
+        id: String(Date.now()),
+        name,
+        cycle,
+        day,
+        amount,
+        active: true,
+        review: false
+      });
+      e.target.reset();
+      render();
+      showToast(`'${name}' 추가됨`);
+    });
+
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      state.theme = THEMES[(THEMES.indexOf(state.theme) + 1) % THEMES.length];
+      render();
+    });
+    document.getElementById("modeBtn").addEventListener("click", () => {
+      state.mode = state.mode === "dark" ? "light" : "dark";
+      render();
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "fixed-dday-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("JSON 백업 파일이 다운로드되었습니다.");
+    });
+    document.getElementById("importBtn").addEventListener("click", () => document.getElementById("importFile").click());
+    document.getElementById("importFile").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && Array.isArray(parsed.items)) {
+            Object.assign(state, parsed);
+            render();
+            showToast("백업 데이터가 복원되었습니다.");
+          } else {
+            showToast("올바른 백업 JSON 형식이 아닙니다.");
+          }
+        } catch (err) {
+          showToast("JSON 파일을 읽을 수 없습니다.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    render();
+  </script>
+</body>
+</html>

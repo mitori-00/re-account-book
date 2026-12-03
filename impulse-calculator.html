@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>충동구매 10초 컷 계산기 · daymoro : 다시, 오늘 가계부</title>
+  <style>
+    :root {
+      --bg: #F7F7F5;
+      --card: #FFFFFF;
+      --surface: #EFEFED;
+      --text: #191919;
+      --text-sub: #5A5F64;
+      --primary: #191919;
+      --secondary: #2F3437;
+      --border: #D9D9D9;
+      --ok: #2E7D32;
+      --warn: #D97706;
+      --danger: #DC2626;
+      --radius: 14px;
+    }
+    [data-theme="sage"] {
+      --bg: #F7F6F2;
+      --card: #FFFFFF;
+      --surface: #E8F0EB;
+      --text: #22332A;
+      --text-sub: #5B7065;
+      --primary: #3F5E4D;
+      --secondary: #7FA88E;
+      --border: #D4E2D9;
+    }
+    [data-theme="oat"] {
+      --bg: #FAF7F2;
+      --card: #FFFFFF;
+      --surface: #EFE7DC;
+      --text: #3E3227;
+      --text-sub: #7C6A58;
+      --primary: #5C4B3B;
+      --secondary: #A66B3F;
+      --border: #E2D5C5;
+    }
+    [data-mode="dark"] {
+      --bg: #191919;
+      --card: #222222;
+      --surface: #2C2C2C;
+      --text: #F2F2F0;
+      --text-sub: #A3A3A0;
+      --border: #383838;
+    }
+    [data-mode="dark"][data-theme="mono"] {
+      --primary: #F2F2F0;
+      --secondary: #9A9FA5;
+    }
+    [data-mode="dark"][data-theme="sage"] {
+      --bg: #161C18;
+      --card: #1E2722;
+      --surface: #26332C;
+      --primary: #8FC0A2;
+      --secondary: #68947A;
+      --border: #314238;
+    }
+    [data-mode="dark"][data-theme="oat"] {
+      --bg: #1C1815;
+      --card: #26201B;
+      --surface: #332A23;
+      --primary: #D4A373;
+      --secondary: #B57F50;
+      --border: #42362D;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 12px;
+      line-height: 1.45;
+    }
+    .widget {
+      max-width: 480px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .header h1 { font-size: 14px; font-weight: 700; letter-spacing: -0.02em; }
+    .header .sub { font-size: 11px; color: var(--text-sub); }
+    .controls { display: flex; gap: 5px; }
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .price-wrap {
+      margin-bottom: 10px;
+    }
+    .price-input {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 18px;
+      font-weight: 800;
+      outline: none;
+    }
+    .price-input:focus { border-color: var(--primary); }
+    .chips {
+      display: flex;
+      gap: 5px;
+      margin-top: 7px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip:hover { background: var(--surface); }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .metric-card {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .metric-label {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+    .metric-val {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .metric-sub {
+      font-size: 10px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .verdict {
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface);
+      border-left: 3.5px solid var(--primary);
+      margin-bottom: 12px;
+    }
+    .verdict.warn { border-left-color: var(--warn); }
+    .verdict.danger { border-left-color: var(--danger); }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .btn-primary, .btn-outline {
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary {
+      border: none;
+      background: var(--primary);
+      color: var(--card);
+    }
+    [data-mode="dark"][data-theme="mono"] .btn-primary { color: #191919; }
+    .btn-outline {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+    }
+
+    .saved-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+    .saved-banner strong { font-size: 13px; }
+
+    details {
+      border-top: 1px dashed var(--border);
+      padding-top: 8px;
+    }
+    summary {
+      font-size: 11px;
+      color: var(--text-sub);
+      cursor: pointer;
+      font-weight: 600;
+      user-select: none;
+    }
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .settings-grid label {
+      display: block;
+      font-size: 10px;
+      color: var(--text-sub);
+      margin-bottom: 3px;
+    }
+    .settings-grid input {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .backup-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text);
+      color: var(--card);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+    .brand-sig {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 10px;
+      color: var(--text-sub);
+      opacity: 0.72;
+      text-align: center;
+      letter-spacing: 0.01em;
+    }
+  </style>
+</head>
+<body>
+  <div class="widget">
+    <div class="header">
+      <div>
+        <h1>충동구매 10초 컷 계산기</h1>
+        <div class="sub">결제 전 노동시간 & 저축 타격률 확인</div>
+      </div>
+      <div class="controls">
+        <button class="icon-btn" id="themeBtn">모노</button>
+        <button class="icon-btn" id="modeBtn">다크</button>
+      </div>
+    </div>
+
+    <div class="price-wrap">
+      <input type="number" class="price-input" id="priceInput" placeholder="고민 중인 금액 입력 (원)" min="0" step="1000" value="49000" />
+      <div class="chips">
+        <button class="chip" data-add="10000">+1만</button>
+        <button class="chip" data-add="30000">+3만</button>
+        <button class="chip" data-add="50000">+5만</button>
+        <button class="chip" data-add="100000">+10만</button>
+        <button class="chip" id="clearPrice">초기화</button>
+      </div>
+    </div>
+
+    <div class="metrics">
+      <div class="metric-card">
+        <div class="metric-label">필요 노동시간</div>
+        <div class="metric-val" id="hoursVal">3시간 16분</div>
+        <div class="metric-sub" id="daysVal">8시간 근무 기준 0.4일</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">월 저축 목표 타격률</div>
+        <div class="metric-val" id="impactVal">9.8%</div>
+        <div class="metric-sub" id="goalSub">월 목표 ₩500,000 기준</div>
+      </div>
+    </div>
+
+    <div class="verdict" id="verdictBox">10초만 숨 고르고, 일주일 뒤에도 갖고 싶은지 생각해 보세요.</div>
+
+    <div class="action-row">
+      <button class="btn-outline" id="timerBtn">10초만 참아보기</button>
+      <button class="btn-primary" id="defendBtn">방어 성공! 기록하기</button>
+    </div>
+
+    <div class="saved-banner">
+      <span>🛡️ 누적 충동구매 방어액 (<span id="defendCount">0</span>건)</span>
+      <strong id="defendTotal">₩0</strong>
+    </div>
+
+    <details>
+      <summary>⚙️ 내 세후 시급 · 월 저축 목표 · JSON 백업</summary>
+      <div class="settings-grid">
+        <div>
+          <label for="wageInput">세후 시급 (원)</label>
+          <input type="number" id="wageInput" min="1000" step="500" />
+        </div>
+        <div>
+          <label for="goalInput">월 목표 저축액 (원)</label>
+          <input type="number" id="goalInput" min="10000" step="10000" />
+        </div>
+      </div>
+      <div class="backup-row">
+        <button class="icon-btn" id="resetDefendBtn">방어 기록 초기화</button>
+        <button class="icon-btn" id="exportBtn">JSON 백업</button>
+        <button class="icon-btn" id="importBtn">복원</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" />
+      </div>
+    </details>
+    <div class="brand-sig">daymoro — Quiet Place for your day, and all your tomorrows.</div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "budget_os_2027_widget2_v1";
+    const THEMES = ["mono", "sage", "oat"];
+    const THEME_NAMES = { mono: "모노", sage: "세이지", oat: "오트" };
+
+    const params = new URLSearchParams(window.location.search);
+    const paramTheme = THEMES.includes(params.get("theme")) ? params.get("theme") : null;
+    const paramMode = ["light", "dark"].includes(params.get("mode")) ? params.get("mode") : null;
+    const paramWage = params.get("wage") ? Number(params.get("wage")) : null;
+    const paramGoal = params.get("goal") ? Number(params.get("goal")) : null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { theme: "mono", mode: "light", wage: 15000, goal: 500000, defended: [] };
+    }
+
+    const state = loadState();
+    if (paramTheme) state.theme = paramTheme;
+    if (paramMode) state.mode = paramMode;
+    if (paramWage && !Number.isNaN(paramWage)) state.wage = paramWage;
+    if (paramGoal && !Number.isNaN(paramGoal)) state.goal = paramGoal;
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    function formatKRW(n) {
+      return "₩" + Math.round(n).toLocaleString("ko-KR");
+    }
+
+    function render() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      document.documentElement.setAttribute("data-mode", state.mode);
+      document.getElementById("themeBtn").textContent = THEME_NAMES[state.theme];
+      document.getElementById("modeBtn").textContent = state.mode === "dark" ? "라이트" : "다크";
+
+      document.getElementById("wageInput").value = state.wage;
+      document.getElementById("goalInput").value = state.goal;
+      document.getElementById("goalSub").textContent = `월 목표 ${formatKRW(state.goal)} 기준`;
+
+      const price = Math.max(0, Number(document.getElementById("priceInput").value) || 0);
+      const wage = Math.max(1, Number(state.wage) || 15000);
+      const goal = Math.max(1, Number(state.goal) || 500000);
+
+      const totalMinutes = Math.round((price / wage) * 60);
+      const hrs = Math.floor(totalMinutes / 60);
+      const mins = totalMinutes % 60;
+      const workDays = (price / (wage * 8)).toFixed(1);
+      const impact = ((price / goal) * 100).toFixed(1);
+
+      document.getElementById("hoursVal").textContent = price === 0 ? "0분" : (hrs > 0 ? `${hrs}시간 ${mins}분` : `${mins}분`);
+      document.getElementById("daysVal").textContent = `8시간 근무 기준 ${workDays}일`;
+      document.getElementById("impactVal").textContent = `${impact}%`;
+
+      const verdict = document.getElementById("verdictBox");
+      verdict.className = "verdict";
+      if (price === 0) {
+        verdict.textContent = "고민 중인 금액을 입력하면 내 시간과 저축에 미치는 영향을 바로 계산합니다.";
+      } else if (Number(impact) >= 30) {
+        verdict.classList.add("danger");
+        verdict.textContent = `경고: 이번 달 저축 목표의 ${impact}%가 한 번에 빠집니다. 장바구니에 72시간 보류를 권장합니다.`;
+      } else if (Number(impact) >= 10) {
+        verdict.classList.add("warn");
+        verdict.textContent = `주의: 약 ${workDays}일치 근무 시간과 맞바꾸는 지출입니다. 꼭 오늘 사야 할까요?`;
+      } else {
+        verdict.textContent = `비교적 작은 금액이지만, 소액 충동 소비가 모이면 월 예산을 흔듭니다. 10초만 숨 고르세요.`;
+      }
+
+      const defended = state.defended || [];
+      const sum = defended.reduce((acc, item) => acc + (Number(item.amount) || 0), 0);
+      document.getElementById("defendCount").textContent = defended.length;
+      document.getElementById("defendTotal").textContent = formatKRW(sum);
+      saveState();
+    }
+
+    document.getElementById("priceInput").addEventListener("input", render);
+    document.querySelectorAll(".chip[data-add]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const input = document.getElementById("priceInput");
+        input.value = (Number(input.value) || 0) + Number(btn.dataset.add);
+        render();
+      });
+    });
+    document.getElementById("clearPrice").addEventListener("click", () => {
+      document.getElementById("priceInput").value = 0;
+      render();
+    });
+
+    let timerId = null;
+    document.getElementById("timerBtn").addEventListener("click", () => {
+      if (timerId) return;
+      const btn = document.getElementById("timerBtn");
+      let sec = 10;
+      btn.textContent = `숨 고르는 중... ${sec}초`;
+      timerId = setInterval(() => {
+        sec--;
+        if (sec > 0) {
+          btn.textContent = `숨 고르는 중... ${sec}초`;
+        } else {
+          clearInterval(timerId);
+          timerId = null;
+          btn.textContent = "10초 완료! 다시 고민하기";
+          showToast("10초가 지났습니다. 지금도 꼭 필요하신가요?");
+        }
+      }, 1000);
+    });
+
+    document.getElementById("defendBtn").addEventListener("click", () => {
+      const price = Math.max(0, Number(document.getElementById("priceInput").value) || 0);
+      if (price <= 0) {
+        showToast("먼저 방어한 금액을 입력해 주세요.");
+        return;
+      }
+      state.defended.push({ amount: price, date: new Date().toISOString().slice(0, 10) });
+      document.getElementById("priceInput").value = 0;
+      render();
+      showToast(`${formatKRW(price)} 충동구매 방어 성공!`);
+    });
+
+    document.getElementById("wageInput").addEventListener("input", (e) => {
+      state.wage = Math.max(1000, Number(e.target.value) || 15000);
+      render();
+    });
+    document.getElementById("goalInput").addEventListener("input", (e) => {
+      state.goal = Math.max(10000, Number(e.target.value) || 500000);
+      render();
+    });
+
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      state.theme = THEMES[(THEMES.indexOf(state.theme) + 1) % THEMES.length];
+      render();
+    });
+    document.getElementById("modeBtn").addEventListener("click", () => {
+      state.mode = state.mode === "dark" ? "light" : "dark";
+      render();
+    });
+    document.getElementById("resetDefendBtn").addEventListener("click", () => {
+      state.defended = [];
+      render();
+      showToast("방어 기록이 초기화되었습니다.");
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "impulse-calculator-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("JSON 백업 파일이 다운로드되었습니다.");
+    });
+    document.getElementById("importBtn").addEventListener("click", () => document.getElementById("importFile").click());
+    document.getElementById("importFile").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && Array.isArray(parsed.defended)) {
+            Object.assign(state, parsed);
+            render();
+            showToast("백업 데이터가 복원되었습니다.");
+          } else {
+            showToast("올바른 백업 JSON 형식이 아닙니다.");
+          }
+        } catch (err) {
+          showToast("JSON 파일을 읽을 수 없습니다.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    render();
+  </script>
+</body>
+</html>
