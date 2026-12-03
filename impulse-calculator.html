@@ -510,6 +510,23 @@
     }
 
     input[type="file"] { display: none; }
+
+    /* Mobile & Ultra-Narrow Responsive Safeguards */
+    .price-row, .verdict-top, .footer {
+      flex-wrap: wrap;
+    }
+    .kpi-card, .mini-field { min-width: 0; }
+    @media (max-width: 380px) {
+      .widget-card { padding: 13px 13px 12px; gap: 9px; }
+      .title-sub { display: none; }
+      .price-input { font-size: 19px; max-width: 100%; }
+      .kpi-value { font-size: 16px; }
+    }
+    @media (max-width: 340px) {
+      .quick-chips { grid-template-columns: repeat(2, 1fr); }
+      .kpi-grid, .settings-grid, .action-row { grid-template-columns: 1fr; }
+      .signature { white-space: normal; line-height: 1.35; }
+    }
   </style>
 </head>
 <body>

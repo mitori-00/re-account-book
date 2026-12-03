@@ -403,6 +403,17 @@
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
+
+    /* Mobile Generator Safeguards */
+    @media (max-width: 480px) {
+      .shell { padding: 15px 13px 14px; gap: 14px; }
+      .brand h1 { font-size: 14.5px; }
+      .two-col { grid-template-columns: 1fr; }
+      .theme-pills { grid-template-columns: 1fr; }
+      .theme-pill { flex-direction: row; justify-content: center; }
+      .url-head { flex-wrap: wrap; }
+      iframe.widget-frame { height: 520px; }
+    }
   </style>
 </head>
 <body>

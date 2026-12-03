@@ -514,6 +514,24 @@
     }
 
     input[type="file"] { display: none; }
+
+    /* Mobile & Ultra-Narrow Responsive Safeguards */
+    .budget-top, .section-row, .footer {
+      flex-wrap: wrap;
+    }
+    .mini-field { min-width: 0; }
+    @media (max-width: 380px) {
+      .widget-card { padding: 13px 13px 12px; gap: 9px; }
+      .title-sub { display: none; }
+      .remaining-value { font-size: 19px; }
+      .days-grid { gap: 3px; }
+      .day-cell { height: 30px; font-size: 10.5px; }
+      .day-cell.checked .check-dot { display: none; }
+    }
+    @media (max-width: 340px) {
+      .budget-inputs { grid-template-columns: 1fr; }
+      .signature { white-space: normal; line-height: 1.35; }
+    }
   </style>
 </head>
 <body>

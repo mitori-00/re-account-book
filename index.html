@@ -336,6 +336,18 @@
       font-size: 11px;
       color: var(--muted);
     }
+
+    /* Mobile Hub Safeguards */
+    @media (max-width: 480px) {
+      .container { padding: 16px 14px 14px; gap: 16px; }
+      .hero h1 { font-size: 17px; }
+      .seg-group { flex-wrap: wrap; width: 100%; }
+      .seg-btn { flex: 1; text-align: center; }
+      .controls { width: 100%; }
+      .btn-primary, .btn-outline { flex: 1; text-align: center; }
+      .section-head { flex-direction: column; gap: 2px; }
+      iframe.live-frame { height: 520px; }
+    }
   </style>
 </head>
 <body>
