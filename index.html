@@ -1,79 +1,494 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-theme="mono" data-mode="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>daymoro : 다시, 오늘 가계부 · 전용 웹 위젯 허브</title>
+  <title>daymoro : 다시, 오늘 가계부 — 위젯 통합 허브</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-      background: #F7F7F5;
-      color: #191919;
-      padding: 28px 16px;
-      line-height: 1.5;
+    :root {
+      --font-sans: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      --radius-card: 16px;
+      --radius-pill: 999px;
+      --transition: 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+
+      --ink: #191919;
+      --accent: #2F3437;
+      --soft: #D9D9D9;
+      --surface: #F7F7F5;
+      --surface-elevated: #FFFFFF;
+      --muted: #6B6F72;
+      --border: rgba(25, 25, 25, 0.10);
+      --accent-fg: #FFFFFF;
+      --hover: rgba(47, 52, 55, 0.08);
     }
-    .wrap { max-width: 760px; margin: 0 auto; }
-    h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 6px; }
-    .sub { font-size: 13px; color: #5A5F64; margin-bottom: 22px; }
-    .grid {
+
+    html[data-theme="sage"] {
+      --ink: #3F5E4D;
+      --accent: #7FA88E;
+      --soft: #E8F0EB;
+      --surface: #F7F6F2;
+      --surface-elevated: #FFFFFF;
+      --muted: #63796C;
+      --border: rgba(63, 94, 77, 0.14);
+      --accent-fg: #FFFFFF;
+      --hover: rgba(127, 168, 142, 0.16);
+    }
+
+    html[data-theme="oat"] {
+      --ink: #5C4B3B;
+      --accent: #A66B3F;
+      --soft: #EFE7DC;
+      --surface: #FAF7F2;
+      --surface-elevated: #FFFFFF;
+      --muted: #847260;
+      --border: rgba(92, 75, 59, 0.14);
+      --accent-fg: #FFFFFF;
+      --hover: rgba(166, 107, 63, 0.14);
+    }
+
+    html[data-mode="dark"][data-theme="mono"] {
+      --ink: #ECECEC;
+      --accent: #D9D9D9;
+      --soft: #363A3D;
+      --surface: #1F1F1F;
+      --surface-elevated: #282828;
+      --muted: #9A9E9F;
+      --border: rgba(255, 255, 255, 0.10);
+      --accent-fg: #191919;
+      --hover: rgba(255, 255, 255, 0.10);
+    }
+
+    html[data-mode="dark"][data-theme="sage"] {
+      --ink: #E8F0EB;
+      --accent: #7FA88E;
+      --soft: #28362E;
+      --surface: #1B231F;
+      --surface-elevated: #232E28;
+      --muted: #98B0A1;
+      --border: rgba(127, 168, 142, 0.20);
+      --accent-fg: #15201A;
+      --hover: rgba(127, 168, 142, 0.18);
+    }
+
+    html[data-mode="dark"][data-theme="oat"] {
+      --ink: #EFE7DC;
+      --accent: #C78858;
+      --soft: #362C24;
+      --surface: #221C17;
+      --surface-elevated: #2C241E;
+      --muted: #B09D89;
+      --border: rgba(239, 231, 220, 0.15);
+      --accent-fg: #1F1812;
+      --hover: rgba(199, 136, 88, 0.18);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      background: transparent !important;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      padding: 4px;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 24px 26px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .hero {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .brand-row svg { width: 26px; height: 26px; color: var(--ink); }
+
+    .hero h1 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .slogan-kr {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    .slogan-en {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: var(--accent-fg);
+    }
+
+    .btn-primary {
+      text-decoration: none;
+      border: none;
+      background: var(--accent);
+      color: var(--accent-fg);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: opacity var(--transition);
+    }
+
+    .btn-primary:hover { opacity: 0.9; }
+
+    .btn-outline {
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background var(--transition);
+    }
+
+    .btn-outline:hover { background: var(--hover); }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .section-head h2 {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .section-head span {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .pair-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 780px) {
+      .pair-grid { grid-template-columns: 1fr; }
+    }
+
+    iframe.live-frame {
+      width: 100%;
+      height: 486px;
+      border: none;
+      background: transparent;
+      display: block;
+    }
+
+    /* Quick Links Grid */
+    .edition-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       gap: 12px;
     }
-    a.card {
-      display: block;
-      text-decoration: none;
-      color: inherit;
-      background: #FFFFFF;
-      border: 1px solid #D9D9D9;
-      border-radius: 14px;
-      padding: 18px;
-      transition: border-color 0.15s, transform 0.15s;
+
+    @media (max-width: 780px) {
+      .edition-grid { grid-template-columns: 1fr; }
     }
-    a.card:hover {
-      border-color: #191919;
-      transform: translateY(-2px);
+
+    .edition-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
-    .badge {
-      display: inline-block;
-      font-size: 10px;
+
+    .edition-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .edition-name {
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .edition-tag {
+      font-size: 10.5px;
       font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: #EFEFED;
-      margin-bottom: 8px;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--soft);
+      color: var(--ink);
     }
-    .card h2 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
-    .card p { font-size: 12px; color: #5A5F64; }
+
+    .swatches {
+      display: flex;
+      gap: 5px;
+    }
+
+    .swatches span {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1px solid rgba(0, 0, 0, 0.10);
+    }
+
+    .file-links {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .file-links a {
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background var(--transition);
+    }
+
+    .file-links a:hover { background: var(--hover); }
+    .file-links a small { color: var(--muted); font-weight: 500; }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <h1>daymoro : 다시, 오늘 가계부 · 전용 위젯 허브</h1>
-    <p class="sub">오늘을 뭐로 채워도 괜찮은, 하루의 다정한 이곳. · <code>widgets/</code> 폴더를 GitHub Pages 또는 Vercel에 정적 호스팅해 노션 <code>/임베드</code>에 연결하세요.</p>
-    <div class="grid">
-      <a class="card" href="link-generator.html">
-        <span class="badge">추천 시작점</span>
-        <h2>⚙️ 위젯 커스텀 링크 생성기</h2>
-        <p>3종 컬러 테마·월간 예산·세후 시급을 입력하고 나만의 노션 임베드 URL을 한 번에 생성합니다.</p>
-      </a>
-      <a class="card" href="budget-nospend.html">
-        <span class="badge">위젯 1</span>
-        <h2>📊 예산 잔여 게이지 & 무지출 카운터</h2>
-        <p>남은 예산 % 시각화와 원클릭 무지출 캘린더 도장, JSON 백업/복원을 지원합니다.</p>
-      </a>
-      <a class="card" href="impulse-calculator.html">
-        <span class="badge">위젯 2</span>
-        <h2>⏱️ 충동구매 10초 컷 계산기</h2>
-        <p>세후 시급 기준 필요 노동시간과 월 저축 목표 타격률을 즉시 계산하고 방어액을 기록합니다.</p>
-      </a>
-      <a class="card" href="fixed-dday.html">
-        <span class="badge">위젯 3</span>
-        <h2>💳 고정비·구독 D-Day 보드</h2>
-        <p>결제일까지 남은 일수를 자동 정렬하고 D-3 이하 항목을 경고 컬러로 강조합니다.</p>
-      </a>
+  <div class="container">
+    <!-- Hero -->
+    <div class="hero">
+      <div>
+        <div class="brand-row">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4.5 16.5C4.5 11.8 7.9 7.8 12.2 7.8C16.5 7.8 19.5 11.4 19.5 16.5" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            <line x1="2.5" y1="17.5" x2="21.5" y2="17.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+          <h1>daymoro : 다시, 오늘 가계부</h1>
+        </div>
+        <div class="slogan-kr">오늘을 뭐로 채워도 괜찮은, 하루의 다정한 이곳.</div>
+        <div class="slogan-en">Quiet Place for your day, and all your tomorrows.</div>
+      </div>
+
+      <div class="controls">
+        <div class="seg-group" id="themeSwitch">
+          <button type="button" class="seg-btn active" data-theme="mono">Monochrome</button>
+          <button type="button" class="seg-btn" data-theme="sage">Sage</button>
+          <button type="button" class="seg-btn" data-theme="oat">Oat Linen</button>
+        </div>
+        <button type="button" class="btn-outline" id="btnMode">다크 모드</button>
+        <a class="btn-primary" href="./link-generator.html">노션 /임베드 링크 생성 →</a>
+      </div>
+    </div>
+
+    <!-- Live Preview: Section 1 (2-Column 1:1 Height Parity) -->
+    <div>
+      <div class="section-head">
+        <h2>섹션 1 · 좌우 1:1 높이 정렬 위젯 미리보기</h2>
+        <span>위젯 1 (예산·무지출 31일) & 위젯 2 (충동구매 10초 컷)</span>
+      </div>
+      <div class="pair-grid">
+        <iframe id="frame1" class="live-frame" src="./budget-nospend.html?theme=mono&mode=light" title="예산 및 무지출 위젯"></iframe>
+        <iframe id="frame2" class="live-frame" src="./impulse-calculator.html?theme=mono&mode=light" title="충동구매 계산기 위젯"></iframe>
+      </div>
+    </div>
+
+    <!-- Live Preview: Section 3 (Fixed D-Day) -->
+    <div>
+      <div class="section-head">
+        <h2>섹션 3 · 고정비·구독 D-Day 보드</h2>
+        <span>D-3 이하 임박 항목 자동 경고 강조</span>
+      </div>
+      <iframe id="frame3" class="live-frame" style="height: 495px;" src="./fixed-dday.html?theme=mono&mode=light" title="고정비 D-Day 보드"></iframe>
+    </div>
+
+    <!-- Dedicated Theme Folders -->
+    <div>
+      <div class="section-head">
+        <h2>에디션별 전용 임베드 파일 (URL 파라미터 없이 바로 사용)</h2>
+        <span>테마별 localStorage 키 자동 분리</span>
+      </div>
+      <div class="edition-grid">
+        <div class="edition-card">
+          <div class="edition-top">
+            <span class="edition-name">Minimalist Monochrome</span>
+            <span class="edition-tag">마스터</span>
+          </div>
+          <div class="swatches">
+            <span style="background:#191919" title="#191919"></span>
+            <span style="background:#2F3437" title="#2F3437"></span>
+            <span style="background:#D9D9D9" title="#D9D9D9"></span>
+            <span style="background:#F7F7F5" title="#F7F7F5"></span>
+          </div>
+          <div class="file-links">
+            <a href="./Minimalist_Monochrome/budget-nospend.html" target="_blank"><span>예산 & 무지출 31일</span><small>열기 ↗</small></a>
+            <a href="./Minimalist_Monochrome/impulse-calculator.html" target="_blank"><span>충동구매 10초 컷</span><small>열기 ↗</small></a>
+            <a href="./Minimalist_Monochrome/fixed-dday.html" target="_blank"><span>고정비·구독 D-Day</span><small>열기 ↗</small></a>
+          </div>
+        </div>
+
+        <div class="edition-card">
+          <div class="edition-top">
+            <span class="edition-name">Botanical Sage</span>
+            <span class="edition-tag">스탠다드</span>
+          </div>
+          <div class="swatches">
+            <span style="background:#3F5E4D" title="#3F5E4D"></span>
+            <span style="background:#7FA88E" title="#7FA88E"></span>
+            <span style="background:#E8F0EB" title="#E8F0EB"></span>
+            <span style="background:#F7F6F2" title="#F7F6F2"></span>
+          </div>
+          <div class="file-links">
+            <a href="./Botanical_Sage/budget-nospend.html" target="_blank"><span>예산 & 무지출 31일</span><small>열기 ↗</small></a>
+            <a href="./Botanical_Sage/impulse-calculator.html" target="_blank"><span>충동구매 10초 컷</span><small>열기 ↗</small></a>
+            <a href="./Botanical_Sage/fixed-dday.html" target="_blank"><span>고정비·구독 D-Day</span><small>열기 ↗</small></a>
+          </div>
+        </div>
+
+        <div class="edition-card">
+          <div class="edition-top">
+            <span class="edition-name">Warm Oat Linen</span>
+            <span class="edition-tag">올인원</span>
+          </div>
+          <div class="swatches">
+            <span style="background:#5C4B3B" title="#5C4B3B"></span>
+            <span style="background:#A66B3F" title="#A66B3F"></span>
+            <span style="background:#EFE7DC" title="#EFE7DC"></span>
+            <span style="background:#FAF7F2" title="#FAF7F2"></span>
+          </div>
+          <div class="file-links">
+            <a href="./Warm_Oat_Linen/budget-nospend.html" target="_blank"><span>예산 & 무지출 31일</span><small>열기 ↗</small></a>
+            <a href="./Warm_Oat_Linen/impulse-calculator.html" target="_blank"><span>충동구매 10초 컷</span><small>열기 ↗</small></a>
+            <a href="./Warm_Oat_Linen/fixed-dday.html" target="_blank"><span>고정비·구독 D-Day</span><small>열기 ↗</small></a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>daymoro — Quiet Place for your day, and all your tomorrows.</span>
+      <span>GitHub Pages · Vercel 정적 호스팅 전용 (서버비 0원)</span>
     </div>
   </div>
+
+  <script>
+    (function () {
+      let theme = 'mono';
+      let mode = 'light';
+
+      const f1 = document.getElementById('frame1');
+      const f2 = document.getElementById('frame2');
+      const f3 = document.getElementById('frame3');
+      const btnMode = document.getElementById('btnMode');
+
+      function update() {
+        document.documentElement.setAttribute('data-theme', theme);
+        document.documentElement.setAttribute('data-mode', mode);
+        btnMode.textContent = mode === 'dark' ? '라이트 모드' : '다크 모드';
+        document.querySelectorAll('.seg-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.theme === theme);
+        });
+        f1.src = `./budget-nospend.html?theme=${theme}&mode=${mode}`;
+        f2.src = `./impulse-calculator.html?theme=${theme}&mode=${mode}`;
+        f3.src = `./fixed-dday.html?theme=${theme}&mode=${mode}`;
+      }
+
+      document.querySelectorAll('.seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          theme = btn.dataset.theme;
+          update();
+        });
+      });
+
+      btnMode.addEventListener('click', () => {
+        mode = mode === 'dark' ? 'light' : 'dark';
+        update();
+      });
+    })();
+  </script>
 </body>
 </html>

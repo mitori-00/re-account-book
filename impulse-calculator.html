@@ -1,543 +1,856 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-theme="mono" data-mode="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>충동구매 10초 컷 계산기 · daymoro : 다시, 오늘 가계부</title>
+  <title>daymoro : 다시, 오늘 가계부 — 충동구매 10초 컷 계산기</title>
   <style>
     :root {
-      --bg: #F7F7F5;
-      --card: #FFFFFF;
-      --surface: #EFEFED;
-      --text: #191919;
-      --text-sub: #5A5F64;
-      --primary: #191919;
-      --secondary: #2F3437;
-      --border: #D9D9D9;
-      --ok: #2E7D32;
-      --warn: #D97706;
-      --danger: #DC2626;
-      --radius: 14px;
+      --font-sans: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      --radius-card: 16px;
+      --radius-pill: 999px;
+      --transition: 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+
+      /* Minimalist Monochrome (Light) */
+      --ink: #191919;
+      --accent: #2F3437;
+      --soft: #D9D9D9;
+      --surface: #F7F7F5;
+      --surface-elevated: #FFFFFF;
+      --muted: #6B6F72;
+      --border: rgba(25, 25, 25, 0.10);
+      --accent-fg: #FFFFFF;
+      --warn: #C44536;
+      --warn-bg: rgba(196, 69, 54, 0.10);
+      --hover: rgba(47, 52, 55, 0.08);
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     }
-    [data-theme="sage"] {
-      --bg: #F7F6F2;
-      --card: #FFFFFF;
-      --surface: #E8F0EB;
-      --text: #22332A;
-      --text-sub: #5B7065;
-      --primary: #3F5E4D;
-      --secondary: #7FA88E;
-      --border: #D4E2D9;
+
+    html[data-theme="sage"] {
+      --ink: #3F5E4D;
+      --accent: #7FA88E;
+      --soft: #E8F0EB;
+      --surface: #F7F6F2;
+      --surface-elevated: #FFFFFF;
+      --muted: #63796C;
+      --border: rgba(63, 94, 77, 0.14);
+      --accent-fg: #FFFFFF;
+      --warn: #C25947;
+      --warn-bg: rgba(194, 89, 71, 0.12);
+      --hover: rgba(127, 168, 142, 0.16);
     }
-    [data-theme="oat"] {
-      --bg: #FAF7F2;
-      --card: #FFFFFF;
-      --surface: #EFE7DC;
-      --text: #3E3227;
-      --text-sub: #7C6A58;
-      --primary: #5C4B3B;
-      --secondary: #A66B3F;
-      --border: #E2D5C5;
+
+    html[data-theme="oat"] {
+      --ink: #5C4B3B;
+      --accent: #A66B3F;
+      --soft: #EFE7DC;
+      --surface: #FAF7F2;
+      --surface-elevated: #FFFFFF;
+      --muted: #847260;
+      --border: rgba(92, 75, 59, 0.14);
+      --accent-fg: #FFFFFF;
+      --warn: #C24B3B;
+      --warn-bg: rgba(194, 75, 59, 0.12);
+      --hover: rgba(166, 107, 63, 0.14);
     }
-    [data-mode="dark"] {
-      --bg: #191919;
-      --card: #222222;
-      --surface: #2C2C2C;
-      --text: #F2F2F0;
-      --text-sub: #A3A3A0;
-      --border: #383838;
+
+    /* Dark Mode Overrides */
+    html[data-mode="dark"][data-theme="mono"] {
+      --ink: #ECECEC;
+      --accent: #D9D9D9;
+      --soft: #363A3D;
+      --surface: #1F1F1F;
+      --surface-elevated: #282828;
+      --muted: #9A9E9F;
+      --border: rgba(255, 255, 255, 0.10);
+      --accent-fg: #191919;
+      --warn: #E56B5B;
+      --warn-bg: rgba(229, 107, 91, 0.16);
+      --hover: rgba(255, 255, 255, 0.10);
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
     }
-    [data-mode="dark"][data-theme="mono"] {
-      --primary: #F2F2F0;
-      --secondary: #9A9FA5;
+
+    html[data-mode="dark"][data-theme="sage"] {
+      --ink: #E8F0EB;
+      --accent: #7FA88E;
+      --soft: #28362E;
+      --surface: #1B231F;
+      --surface-elevated: #232E28;
+      --muted: #98B0A1;
+      --border: rgba(127, 168, 142, 0.20);
+      --accent-fg: #15201A;
+      --warn: #E37866;
+      --warn-bg: rgba(227, 120, 102, 0.16);
+      --hover: rgba(127, 168, 142, 0.18);
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
     }
-    [data-mode="dark"][data-theme="sage"] {
-      --bg: #161C18;
-      --card: #1E2722;
-      --surface: #26332C;
-      --primary: #8FC0A2;
-      --secondary: #68947A;
-      --border: #314238;
-    }
-    [data-mode="dark"][data-theme="oat"] {
-      --bg: #1C1815;
-      --card: #26201B;
-      --surface: #332A23;
-      --primary: #D4A373;
-      --secondary: #B57F50;
-      --border: #42362D;
+
+    html[data-mode="dark"][data-theme="oat"] {
+      --ink: #EFE7DC;
+      --accent: #C78858;
+      --soft: #362C24;
+      --surface: #221C17;
+      --surface-elevated: #2C241E;
+      --muted: #B09D89;
+      --border: rgba(239, 231, 220, 0.15);
+      --accent-fg: #1F1812;
+      --warn: #E37362;
+      --warn-bg: rgba(227, 115, 98, 0.16);
+      --hover: rgba(199, 136, 88, 0.18);
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      background: transparent !important;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 12px;
-      line-height: 1.45;
+      padding: 4px;
     }
-    .widget {
-      max-width: 480px;
-      margin: 0 auto;
-      background: var(--card);
+
+    .widget-card {
+      width: 100%;
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      border-radius: var(--radius-card);
+      padding: 15px 18px 13px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 11px;
+      position: relative;
+      overflow: hidden;
+      min-height: 462px;
     }
+
     .header {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      justify-content: space-between;
+      gap: 8px;
     }
-    .header h1 { font-size: 14px; font-weight: 700; letter-spacing: -0.02em; }
-    .header .sub { font-size: 11px; color: var(--text-sub); }
-    .controls { display: flex; gap: 5px; }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .pebble-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      color: var(--ink);
+    }
+
+    .title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .title-main {
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .title-sub {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
     .icon-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background var(--transition), color var(--transition), border-color var(--transition);
+    }
+
+    .icon-btn:hover {
+      background: var(--hover);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    .icon-btn svg { width: 14px; height: 14px; }
+
+    /* Price Input Card */
+    .input-card {
+      background: var(--surface-elevated);
       border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      border-radius: 8px;
-      padding: 4px 8px;
+      border-radius: 12px;
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .price-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .price-label {
       font-size: 11px;
       font-weight: 600;
-      cursor: pointer;
+      color: var(--muted);
+      white-space: nowrap;
     }
-    .price-wrap {
-      margin-bottom: 10px;
+
+    .price-input-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 3px;
+      flex: 1;
+      justify-content: flex-end;
     }
+
     .price-input {
       width: 100%;
-      border: 1.5px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 18px;
+      max-width: 160px;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 22px;
       font-weight: 800;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
       outline: none;
     }
-    .price-input:focus { border-color: var(--primary); }
-    .chips {
-      display: flex;
-      gap: 5px;
-      margin-top: 7px;
-      flex-wrap: wrap;
+
+    .price-unit {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
     }
-    .chip {
+
+    .quick-chips {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+
+    .chip-btn {
       border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      border-radius: 999px;
-      padding: 4px 9px;
+      background: var(--surface);
+      color: var(--muted);
+      font-family: var(--font-sans);
       font-size: 11px;
       font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      padding: 5px 4px;
+      border-radius: 7px;
       cursor: pointer;
+      transition: background var(--transition), color var(--transition), border-color var(--transition);
     }
-    .chip:hover { background: var(--surface); }
 
-    .metrics {
+    .chip-btn:hover {
+      background: var(--hover);
+      color: var(--ink);
+    }
+
+    /* 2-Column Result KPIs */
+    .kpi-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin: 12px 0;
-    }
-    .metric-card {
-      background: var(--surface);
-      border-radius: 12px;
-      padding: 12px;
-    }
-    .metric-label {
-      font-size: 11px;
-      color: var(--text-sub);
-      margin-bottom: 4px;
-    }
-    .metric-val {
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-    .metric-sub {
-      font-size: 10px;
-      color: var(--text-sub);
-      margin-top: 2px;
     }
 
-    .verdict {
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      background: var(--surface);
-      border-left: 3.5px solid var(--primary);
-      margin-bottom: 12px;
+    .kpi-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
-    .verdict.warn { border-left-color: var(--warn); }
-    .verdict.danger { border-left-color: var(--danger); }
+
+    .kpi-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .kpi-value {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .kpi-value.is-warn {
+      color: var(--warn);
+    }
+
+    .kpi-sub {
+      font-size: 10.5px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Pause Verdict + Defend Action */
+    .verdict-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .verdict-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .verdict-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--soft);
+      color: var(--ink);
+    }
+
+    .verdict-badge.is-warn {
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+
+    .saved-total {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .saved-total strong {
+      color: var(--ink);
+      font-weight: 800;
+    }
+
+    .verdict-text {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
 
     .action-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 12px;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
     }
-    .btn-primary, .btn-outline {
-      border-radius: 10px;
-      padding: 9px 10px;
+
+    .primary-btn {
+      border: none;
+      background: var(--accent);
+      color: var(--accent-fg);
+      font-family: var(--font-sans);
       font-size: 12px;
       font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 9px;
       cursor: pointer;
+      transition: opacity var(--transition), transform 0.12s ease;
     }
-    .btn-primary {
-      border: none;
-      background: var(--primary);
-      color: var(--card);
-    }
-    [data-mode="dark"][data-theme="mono"] .btn-primary { color: #191919; }
-    .btn-outline {
+
+    .primary-btn:hover { opacity: 0.9; }
+    .primary-btn:active { transform: scale(0.98); }
+
+    .ghost-btn {
       border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-    }
-
-    .saved-banner {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
       background: var(--surface);
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 12px;
-      margin-bottom: 10px;
-    }
-    .saved-banner strong { font-size: 13px; }
-
-    details {
-      border-top: 1px dashed var(--border);
-      padding-top: 8px;
-    }
-    summary {
-      font-size: 11px;
-      color: var(--text-sub);
-      cursor: pointer;
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
       font-weight: 600;
-      user-select: none;
+      padding: 8px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background var(--transition), color var(--transition);
+      white-space: nowrap;
     }
+
+    .ghost-btn:hover {
+      background: var(--hover);
+      color: var(--ink);
+    }
+
+    /* Settings Strip */
     .settings-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin-top: 8px;
     }
-    .settings-grid label {
-      display: block;
-      font-size: 10px;
-      color: var(--text-sub);
-      margin-bottom: 3px;
-    }
-    .settings-grid input {
-      width: 100%;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      border-radius: 8px;
-      padding: 6px 8px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-    .backup-row {
+
+    .mini-field {
       display: flex;
-      justify-content: flex-end;
-      gap: 5px;
-      margin-top: 8px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 10px;
     }
-    .toast {
-      position: fixed;
-      bottom: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--text);
-      color: var(--card);
-      font-size: 11px;
+
+    .mini-field label {
+      font-size: 10.5px;
       font-weight: 600;
-      padding: 6px 12px;
-      border-radius: 999px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s;
+      color: var(--muted);
+      white-space: nowrap;
     }
-    .toast.show { opacity: 1; }
-    .brand-sig {
-      margin-top: 10px;
+
+    .mini-field input {
+      width: 100%;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      outline: none;
+    }
+
+    /* Footer */
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
       padding-top: 8px;
       border-top: 1px solid var(--border);
-      font-size: 10px;
-      color: var(--text-sub);
-      opacity: 0.72;
-      text-align: center;
-      letter-spacing: 0.01em;
     }
+
+    .signature {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .defend-count {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--soft);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .toast {
+      position: absolute;
+      bottom: 42px;
+      left: 50%;
+      transform: translateX(-50%) translateY(8px);
+      background: var(--ink);
+      color: var(--surface);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+      z-index: 10;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    input[type="file"] { display: none; }
   </style>
 </head>
 <body>
-  <div class="widget">
-    <div class="header">
-      <div>
-        <h1>충동구매 10초 컷 계산기</h1>
-        <div class="sub">결제 전 노동시간 & 저축 타격률 확인</div>
+  <div class="widget-card">
+    <div style="display: flex; flex-direction: column; gap: 10px;">
+      <!-- Header -->
+      <div class="header">
+        <div class="brand-title">
+          <svg class="pebble-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4.5 16.5C4.5 11.8 7.9 7.8 12.2 7.8C16.5 7.8 19.5 11.4 19.5 16.5" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            <line x1="2.5" y1="17.5" x2="21.5" y2="17.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+          <div class="title-group">
+            <span class="title-main">충동구매 10초 컷</span>
+            <span class="title-sub">다시, 오늘 가계부</span>
+          </div>
+        </div>
+        <div class="toolbar">
+          <button class="icon-btn" id="btnMode" title="라이트/다크 전환" aria-label="라이트/다크 전환">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
+            </svg>
+          </button>
+          <button class="icon-btn" id="btnExport" title="JSON 백업" aria-label="JSON 백업">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+          </button>
+          <button class="icon-btn" id="btnImport" title="JSON 복원" aria-label="JSON 복원">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+          </button>
+        </div>
       </div>
-      <div class="controls">
-        <button class="icon-btn" id="themeBtn">모노</button>
-        <button class="icon-btn" id="modeBtn">다크</button>
+
+      <!-- Price Input -->
+      <div class="input-card">
+        <div class="price-row">
+          <span class="price-label">지금 사고 싶은 금액</span>
+          <div class="price-input-wrap">
+            <input id="inputPrice" class="price-input" type="text" inputmode="numeric" value="45,000" aria-label="사고 싶은 금액" />
+            <span class="price-unit">원</span>
+          </div>
+        </div>
+        <div class="quick-chips">
+          <button type="button" class="chip-btn" data-add="15000">+1.5만</button>
+          <button type="button" class="chip-btn" data-add="39000">+3.9만</button>
+          <button type="button" class="chip-btn" data-add="89000">+8.9만</button>
+          <button type="button" class="chip-btn" data-set="0">초기화</button>
+        </div>
       </div>
-    </div>
 
-    <div class="price-wrap">
-      <input type="number" class="price-input" id="priceInput" placeholder="고민 중인 금액 입력 (원)" min="0" step="1000" value="49000" />
-      <div class="chips">
-        <button class="chip" data-add="10000">+1만</button>
-        <button class="chip" data-add="30000">+3만</button>
-        <button class="chip" data-add="50000">+5만</button>
-        <button class="chip" data-add="100000">+10만</button>
-        <button class="chip" id="clearPrice">초기화</button>
+      <!-- Result KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">내 시간으로 환산하면</span>
+          <span class="kpi-value" id="kpiHours">3시간 0분</span>
+          <span class="kpi-sub" id="kpiDays">하루 근무(8h)의 37.5%</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">월 저축 목표 비중</span>
+          <span class="kpi-value" id="kpiSavingPct">9.0%</span>
+          <span class="kpi-sub" id="kpiSavingLeft">저축 목표 500,000원 기준</span>
+        </div>
       </div>
-    </div>
 
-    <div class="metrics">
-      <div class="metric-card">
-        <div class="metric-label">필요 노동시간</div>
-        <div class="metric-val" id="hoursVal">3시간 16분</div>
-        <div class="metric-sub" id="daysVal">8시간 근무 기준 0.4일</div>
+      <!-- Pause Verdict & Action -->
+      <div class="verdict-card">
+        <div class="verdict-top">
+          <span class="verdict-badge" id="verdictBadge">잠깐 숨 고르기</span>
+          <span class="saved-total">누적 방어 <strong id="savedTotal">0원</strong></span>
+        </div>
+        <p class="verdict-text" id="verdictText">3시간의 집중력을 쏟아야 버는 금액이에요. 오늘 하루만 장바구니에 두고 내일 다시 볼까요?</p>
+        <div class="action-row">
+          <button type="button" class="primary-btn" id="btnDefend">오늘 참았어요 (+방어 기록)</button>
+          <button type="button" class="ghost-btn" id="btnCooldown">10초 멈춤</button>
+        </div>
       </div>
-      <div class="metric-card">
-        <div class="metric-label">월 저축 목표 타격률</div>
-        <div class="metric-val" id="impactVal">9.8%</div>
-        <div class="metric-sub" id="goalSub">월 목표 ₩500,000 기준</div>
-      </div>
-    </div>
 
-    <div class="verdict" id="verdictBox">10초만 숨 고르고, 일주일 뒤에도 갖고 싶은지 생각해 보세요.</div>
-
-    <div class="action-row">
-      <button class="btn-outline" id="timerBtn">10초만 참아보기</button>
-      <button class="btn-primary" id="defendBtn">방어 성공! 기록하기</button>
-    </div>
-
-    <div class="saved-banner">
-      <span>🛡️ 누적 충동구매 방어액 (<span id="defendCount">0</span>건)</span>
-      <strong id="defendTotal">₩0</strong>
-    </div>
-
-    <details>
-      <summary>⚙️ 내 세후 시급 · 월 저축 목표 · JSON 백업</summary>
+      <!-- Inline Settings -->
       <div class="settings-grid">
-        <div>
-          <label for="wageInput">세후 시급 (원)</label>
-          <input type="number" id="wageInput" min="1000" step="500" />
+        <div class="mini-field">
+          <label for="inputWage">세후 시급</label>
+          <input id="inputWage" type="text" inputmode="numeric" value="15,000" aria-label="세후 시급" />
         </div>
-        <div>
-          <label for="goalInput">월 목표 저축액 (원)</label>
-          <input type="number" id="goalInput" min="10000" step="10000" />
+        <div class="mini-field">
+          <label for="inputSaving">월 저축목표</label>
+          <input id="inputSaving" type="text" inputmode="numeric" value="500,000" aria-label="월 저축목표" />
         </div>
       </div>
-      <div class="backup-row">
-        <button class="icon-btn" id="resetDefendBtn">방어 기록 초기화</button>
-        <button class="icon-btn" id="exportBtn">JSON 백업</button>
-        <button class="icon-btn" id="importBtn">복원</button>
-        <input type="file" id="importFile" accept=".json" style="display:none" />
-      </div>
-    </details>
-    <div class="brand-sig">daymoro — Quiet Place for your day, and all your tomorrows.</div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      <span class="signature">daymoro — Quiet Place for your day, and all your tomorrows.</span>
+      <span class="defend-count" id="defendCount">방어 0회</span>
+    </div>
+
+    <div class="toast" id="toast"></div>
+    <input type="file" id="fileImport" accept="application/json" />
   </div>
-  <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "budget_os_2027_widget2_v1";
-    const THEMES = ["mono", "sage", "oat"];
-    const THEME_NAMES = { mono: "모노", sage: "세이지", oat: "오트" };
+    (function () {
+      const DEFAULT_THEME = 'mono';
+      const STORAGE_SCOPE = 'common';
+      const VALID_THEMES = ['mono', 'sage', 'oat'];
 
-    const params = new URLSearchParams(window.location.search);
-    const paramTheme = THEMES.includes(params.get("theme")) ? params.get("theme") : null;
-    const paramMode = ["light", "dark"].includes(params.get("mode")) ? params.get("mode") : null;
-    const paramWage = params.get("wage") ? Number(params.get("wage")) : null;
-    const paramGoal = params.get("goal") ? Number(params.get("goal")) : null;
+      const params = new URLSearchParams(window.location.search);
+      const paramTheme = params.get('theme');
+      const activeTheme = VALID_THEMES.includes(paramTheme) ? paramTheme : DEFAULT_THEME;
+      document.documentElement.setAttribute('data-theme', activeTheme);
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      return { theme: "mono", mode: "light", wage: 15000, goal: 500000, defended: [] };
-    }
+      const STORAGE_KEY = `daymoro_${STORAGE_SCOPE === 'common' ? activeTheme : STORAGE_SCOPE}_impulse_calc_v1`;
 
-    const state = loadState();
-    if (paramTheme) state.theme = paramTheme;
-    if (paramMode) state.mode = paramMode;
-    if (paramWage && !Number.isNaN(paramWage)) state.wage = paramWage;
-    if (paramGoal && !Number.isNaN(paramGoal)) state.goal = paramGoal;
+      const parseNum = (v, fallback = 0) => {
+        if (v === null || v === undefined || v === '') return fallback;
+        const n = Number(String(v).replace(/[^0-9]/g, ''));
+        return Number.isFinite(n) ? n : fallback;
+      };
+      const formatNum = (n) => Number(n || 0).toLocaleString('ko-KR');
 
-    function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-    }
+      function loadState() {
+        let saved = null;
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) saved = JSON.parse(raw);
+        } catch (_) {}
 
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 1800);
-    }
-
-    function formatKRW(n) {
-      return "₩" + Math.round(n).toLocaleString("ko-KR");
-    }
-
-    function render() {
-      document.documentElement.setAttribute("data-theme", state.theme);
-      document.documentElement.setAttribute("data-mode", state.mode);
-      document.getElementById("themeBtn").textContent = THEME_NAMES[state.theme];
-      document.getElementById("modeBtn").textContent = state.mode === "dark" ? "라이트" : "다크";
-
-      document.getElementById("wageInput").value = state.wage;
-      document.getElementById("goalInput").value = state.goal;
-      document.getElementById("goalSub").textContent = `월 목표 ${formatKRW(state.goal)} 기준`;
-
-      const price = Math.max(0, Number(document.getElementById("priceInput").value) || 0);
-      const wage = Math.max(1, Number(state.wage) || 15000);
-      const goal = Math.max(1, Number(state.goal) || 500000);
-
-      const totalMinutes = Math.round((price / wage) * 60);
-      const hrs = Math.floor(totalMinutes / 60);
-      const mins = totalMinutes % 60;
-      const workDays = (price / (wage * 8)).toFixed(1);
-      const impact = ((price / goal) * 100).toFixed(1);
-
-      document.getElementById("hoursVal").textContent = price === 0 ? "0분" : (hrs > 0 ? `${hrs}시간 ${mins}분` : `${mins}분`);
-      document.getElementById("daysVal").textContent = `8시간 근무 기준 ${workDays}일`;
-      document.getElementById("impactVal").textContent = `${impact}%`;
-
-      const verdict = document.getElementById("verdictBox");
-      verdict.className = "verdict";
-      if (price === 0) {
-        verdict.textContent = "고민 중인 금액을 입력하면 내 시간과 저축에 미치는 영향을 바로 계산합니다.";
-      } else if (Number(impact) >= 30) {
-        verdict.classList.add("danger");
-        verdict.textContent = `경고: 이번 달 저축 목표의 ${impact}%가 한 번에 빠집니다. 장바구니에 72시간 보류를 권장합니다.`;
-      } else if (Number(impact) >= 10) {
-        verdict.classList.add("warn");
-        verdict.textContent = `주의: 약 ${workDays}일치 근무 시간과 맞바꾸는 지출입니다. 꼭 오늘 사야 할까요?`;
-      } else {
-        verdict.textContent = `비교적 작은 금액이지만, 소액 충동 소비가 모이면 월 예산을 흔듭니다. 10초만 숨 고르세요.`;
+        return {
+          price: params.has('price') ? parseNum(params.get('price'), 45000) : (saved?.price ?? 45000),
+          wage: params.has('wage') ? Math.max(1000, parseNum(params.get('wage'), 15000)) : (saved?.wage ?? 15000),
+          saving: params.has('saving') ? Math.max(10000, parseNum(params.get('saving'), 500000)) : (saved?.saving ?? 500000),
+          savedTotal: saved?.savedTotal ?? 0,
+          defendCount: saved?.defendCount ?? 0,
+          mode: params.get('mode') === 'dark' ? 'dark' : params.get('mode') === 'light' ? 'light' : (saved?.mode ?? 'light')
+        };
       }
 
-      const defended = state.defended || [];
-      const sum = defended.reduce((acc, item) => acc + (Number(item.amount) || 0), 0);
-      document.getElementById("defendCount").textContent = defended.length;
-      document.getElementById("defendTotal").textContent = formatKRW(sum);
-      saveState();
-    }
+      let state = loadState();
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+      }
 
-    document.getElementById("priceInput").addEventListener("input", render);
-    document.querySelectorAll(".chip[data-add]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const input = document.getElementById("priceInput");
-        input.value = (Number(input.value) || 0) + Number(btn.dataset.add);
+      const elPrice = document.getElementById('inputPrice');
+      const elWage = document.getElementById('inputWage');
+      const elSaving = document.getElementById('inputSaving');
+      const elKpiHours = document.getElementById('kpiHours');
+      const elKpiDays = document.getElementById('kpiDays');
+      const elKpiSavingPct = document.getElementById('kpiSavingPct');
+      const elKpiSavingLeft = document.getElementById('kpiSavingLeft');
+      const elVerdictBadge = document.getElementById('verdictBadge');
+      const elVerdictText = document.getElementById('verdictText');
+      const elSavedTotal = document.getElementById('savedTotal');
+      const elDefendCount = document.getElementById('defendCount');
+      const elBtnCooldown = document.getElementById('btnCooldown');
+      const elToast = document.getElementById('toast');
+      const elFileImport = document.getElementById('fileImport');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        elToast.textContent = msg;
+        elToast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => elToast.classList.remove('show'), 1800);
+      }
+
+      function render() {
+        document.documentElement.setAttribute('data-mode', state.mode);
+        if (document.activeElement !== elPrice) elPrice.value = formatNum(state.price);
+        if (document.activeElement !== elWage) elWage.value = formatNum(state.wage);
+        if (document.activeElement !== elSaving) elSaving.value = formatNum(state.saving);
+
+        const price = Math.max(0, state.price);
+        const wage = Math.max(1, state.wage);
+        const saving = Math.max(1, state.saving);
+
+        const totalMinutes = Math.round((price / wage) * 60);
+        const hrs = Math.floor(totalMinutes / 60);
+        const mins = totalMinutes % 60;
+        const workDayPct = ((price / (wage * 8)) * 100).toFixed(1);
+        const savingPct = ((price / saving) * 100).toFixed(1);
+
+        elKpiHours.textContent = hrs > 0 ? `${hrs}시간 ${mins}분` : `${mins}분`;
+        elKpiDays.textContent = `하루 근무(8h)의 ${workDayPct}%`;
+        elKpiSavingPct.textContent = `${savingPct}%`;
+        elKpiSavingLeft.textContent = `월 저축 ${formatNum(saving)}원 기준`;
+
+        const isHeavy = Number(savingPct) >= 20 || hrs >= 8;
+        elKpiSavingPct.classList.toggle('is-warn', isHeavy);
+        elVerdictBadge.classList.toggle('is-warn', isHeavy);
+
+        if (price === 0) {
+          elVerdictBadge.textContent = '마음의 여백';
+          elVerdictText.textContent = '사고 싶은 금액을 입력하면, 내 노동 시간과 저축 비중으로 차분히 환산해 드려요.';
+        } else if (isHeavy) {
+          elVerdictBadge.textContent = '72시간 보류 추천';
+          elVerdictText.textContent = `월 저축 목표의 ${savingPct}%에 해당하는 큰 지출이에요. 3일 뒤에도 꼭 필요하다면 그때 결제해도 늦지 않아요.`;
+        } else if (hrs >= 2) {
+          elVerdictBadge.textContent = '잠깐 숨 고르기';
+          elVerdictText.textContent = `${hrs}시간 ${mins}분의 집중력을 쏟아야 버는 금액이에요. 오늘 하루만 장바구니에 두고 내일 다시 볼까요?`;
+        } else {
+          elVerdictBadge.textContent = '가벼운 소비 점검';
+          elVerdictText.textContent = '부담이 크진 않지만, 이번 주 비슷한 소액 결제가 쌓이고 있지 않은지 한 번만 떠올려 보세요.';
+        }
+
+        elSavedTotal.textContent = `${formatNum(state.savedTotal)}원`;
+        elDefendCount.textContent = `방어 ${state.defendCount}회`;
+      }
+
+      elPrice.addEventListener('input', () => {
+        state.price = parseNum(elPrice.value, 0);
+        saveState();
         render();
       });
-    });
-    document.getElementById("clearPrice").addEventListener("click", () => {
-      document.getElementById("priceInput").value = 0;
-      render();
-    });
+      elPrice.addEventListener('blur', () => { elPrice.value = formatNum(state.price); });
 
-    let timerId = null;
-    document.getElementById("timerBtn").addEventListener("click", () => {
-      if (timerId) return;
-      const btn = document.getElementById("timerBtn");
-      let sec = 10;
-      btn.textContent = `숨 고르는 중... ${sec}초`;
-      timerId = setInterval(() => {
-        sec--;
-        if (sec > 0) {
-          btn.textContent = `숨 고르는 중... ${sec}초`;
-        } else {
-          clearInterval(timerId);
-          timerId = null;
-          btn.textContent = "10초 완료! 다시 고민하기";
-          showToast("10초가 지났습니다. 지금도 꼭 필요하신가요?");
-        }
-      }, 1000);
-    });
+      elWage.addEventListener('input', () => {
+        state.wage = Math.max(1000, parseNum(elWage.value, 15000));
+        saveState();
+        render();
+      });
+      elWage.addEventListener('blur', () => { elWage.value = formatNum(state.wage); });
 
-    document.getElementById("defendBtn").addEventListener("click", () => {
-      const price = Math.max(0, Number(document.getElementById("priceInput").value) || 0);
-      if (price <= 0) {
-        showToast("먼저 방어한 금액을 입력해 주세요.");
-        return;
-      }
-      state.defended.push({ amount: price, date: new Date().toISOString().slice(0, 10) });
-      document.getElementById("priceInput").value = 0;
-      render();
-      showToast(`${formatKRW(price)} 충동구매 방어 성공!`);
-    });
+      elSaving.addEventListener('input', () => {
+        state.saving = Math.max(10000, parseNum(elSaving.value, 500000));
+        saveState();
+        render();
+      });
+      elSaving.addEventListener('blur', () => { elSaving.value = formatNum(state.saving); });
 
-    document.getElementById("wageInput").addEventListener("input", (e) => {
-      state.wage = Math.max(1000, Number(e.target.value) || 15000);
-      render();
-    });
-    document.getElementById("goalInput").addEventListener("input", (e) => {
-      state.goal = Math.max(10000, Number(e.target.value) || 500000);
-      render();
-    });
-
-    document.getElementById("themeBtn").addEventListener("click", () => {
-      state.theme = THEMES[(THEMES.indexOf(state.theme) + 1) % THEMES.length];
-      render();
-    });
-    document.getElementById("modeBtn").addEventListener("click", () => {
-      state.mode = state.mode === "dark" ? "light" : "dark";
-      render();
-    });
-    document.getElementById("resetDefendBtn").addEventListener("click", () => {
-      state.defended = [];
-      render();
-      showToast("방어 기록이 초기화되었습니다.");
-    });
-
-    document.getElementById("exportBtn").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "impulse-calculator-backup.json";
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("JSON 백업 파일이 다운로드되었습니다.");
-    });
-    document.getElementById("importBtn").addEventListener("click", () => document.getElementById("importFile").click());
-    document.getElementById("importFile").addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          if (parsed && Array.isArray(parsed.defended)) {
-            Object.assign(state, parsed);
-            render();
-            showToast("백업 데이터가 복원되었습니다.");
+      document.querySelectorAll('.chip-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.set !== undefined) {
+            state.price = Number(btn.dataset.set);
           } else {
-            showToast("올바른 백업 JSON 형식이 아닙니다.");
+            state.price = Math.max(0, state.price + Number(btn.dataset.add || 0));
           }
-        } catch (err) {
-          showToast("JSON 파일을 읽을 수 없습니다.");
-        }
-      };
-      reader.readAsText(file);
-      e.target.value = "";
-    });
+          saveState();
+          render();
+        });
+      });
 
-    render();
+      document.getElementById('btnDefend').addEventListener('click', () => {
+        if (state.price <= 0) {
+          showToast('먼저 금액을 입력해 주세요');
+          return;
+        }
+        state.savedTotal += state.price;
+        state.defendCount += 1;
+        const defended = state.price;
+        state.price = 0;
+        saveState();
+        render();
+        showToast(`${formatNum(defended)}원 충동구매 방어 완료!`);
+      });
+
+      // 10-second calm cooldown timer
+      let cooldownTimer = null;
+      elBtnCooldown.addEventListener('click', () => {
+        if (cooldownTimer) return;
+        let sec = 10;
+        elBtnCooldown.textContent = `${sec}초 호흡 중...`;
+        cooldownTimer = setInterval(() => {
+          sec -= 1;
+          if (sec <= 0) {
+            clearInterval(cooldownTimer);
+            cooldownTimer = null;
+            elBtnCooldown.textContent = '10초 멈춤';
+            showToast('10초 완료! 지금도 정말 필요한가요?');
+          } else {
+            elBtnCooldown.textContent = `${sec}초 호흡 중...`;
+          }
+        }, 1000);
+      });
+
+      document.getElementById('btnMode').addEventListener('click', () => {
+        state.mode = state.mode === 'dark' ? 'light' : 'dark';
+        saveState();
+        render();
+      });
+
+      document.getElementById('btnExport').addEventListener('click', () => {
+        const payload = {
+          widget: 'daymoro-impulse-calculator',
+          theme: activeTheme,
+          exportedAt: new Date().toISOString(),
+          data: state
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `daymoro-impulse-calculator-${activeTheme}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('JSON 백업 파일을 저장했어요');
+      });
+
+      document.getElementById('btnImport').addEventListener('click', () => elFileImport.click());
+      elFileImport.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            const next = parsed.data || parsed;
+            if (typeof next.wage === 'number') {
+              state = {
+                ...state,
+                price: Math.max(0, next.price || 0),
+                wage: Math.max(1000, next.wage || 15000),
+                saving: Math.max(10000, next.saving || 500000),
+                savedTotal: Math.max(0, next.savedTotal || 0),
+                defendCount: Math.max(0, next.defendCount || 0),
+                mode: next.mode || state.mode
+              };
+              saveState();
+              render();
+              showToast('백업 데이터를 복원했어요');
+            } else {
+              showToast('올바른 백업 파일이 아니에요');
+            }
+          } catch (_) {
+            showToast('JSON 파일을 읽지 못했어요');
+          }
+          elFileImport.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      saveState();
+      render();
+    })();
   </script>
 </body>
 </html>
