@@ -357,17 +357,59 @@
       gap: 6px;
     }
 
-    .month-select {
+    .month-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
       border: 1px solid var(--border);
       background: var(--surface-elevated);
+      border-radius: 7px;
+      padding: 1px 2px;
+    }
+
+    .month-nav-btn {
+      width: 20px;
+      height: 20px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1;
+      border-radius: 5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .month-nav-btn:hover {
+      background: var(--cell-hover);
+      color: var(--ink);
+    }
+
+    .month-label-btn {
+      border: none;
+      background: transparent;
       color: var(--ink);
       font-family: var(--font-sans);
       font-size: 11px;
-      font-weight: 600;
-      border-radius: 6px;
-      padding: 2px 6px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      padding: 1px 5px;
+      border-radius: 5px;
       cursor: pointer;
-      outline: none;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .month-label-btn:hover {
+      background: var(--cell-hover);
+    }
+
+    .month-label-btn.is-away {
+      color: var(--accent);
     }
 
     .nospend-meta {
@@ -608,7 +650,11 @@
         <div class="section-row">
           <div class="section-title">
             <span>무지출 기록</span>
-            <select id="monthSelect" class="month-select" aria-label="월 선택"></select>
+            <div class="month-stepper" role="group" aria-label="월 이동">
+              <button type="button" class="month-nav-btn" id="btnPrevMonth" title="이전 달" aria-label="이전 달">‹</button>
+              <button type="button" class="month-label-btn" id="btnCurMonth" title="이번 달로 이동">2027.01</button>
+              <button type="button" class="month-nav-btn" id="btnNextMonth" title="다음 달" aria-label="다음 달">›</button>
+            </div>
           </div>
           <div class="nospend-meta">
             <span>달성 <strong class="nospend-count" id="nospendCount">0</strong> /</span>
@@ -698,7 +744,9 @@
       const elInputBudget = document.getElementById('inputBudget');
       const elInputSpent = document.getElementById('inputSpent');
       const elInputGoal = document.getElementById('inputGoal');
-      const elMonthSelect = document.getElementById('monthSelect');
+      const elBtnPrevMonth = document.getElementById('btnPrevMonth');
+      const elBtnCurMonth = document.getElementById('btnCurMonth');
+      const elBtnNextMonth = document.getElementById('btnNextMonth');
       const elDaysGrid = document.getElementById('daysGrid');
       const elNospendCount = document.getElementById('nospendCount');
       const elStreakBadge = document.getElementById('streakBadge');
@@ -713,18 +761,17 @@
         toastTimer = setTimeout(() => elToast.classList.remove('show'), 1800);
       }
 
-      // Build month options (current year + 2027 full 12 months)
-      function populateMonths() {
-        const set = new Set([defaultMonthKey, state.activeMonth]);
-        for (let m = 1; m <= 12; m++) {
-          set.add(`2027-${String(m).padStart(2, '0')}`);
-        }
-        const sorted = Array.from(set).sort();
-        elMonthSelect.innerHTML = sorted.map(k => {
-          const [y, m] = k.split('-');
-          return `<option value="${k}">${y}.${m}</option>`;
-        }).join('');
-        elMonthSelect.value = state.activeMonth;
+      // Perpetual month stepper (shifts ±1 month infinitely across any year)
+      function shiftMonth(delta) {
+        const match = /^(\d{4})-(\d{2})$/.exec(state.activeMonth || defaultMonthKey);
+        const baseYear = match ? Number(match[1]) : now.getFullYear();
+        const baseMonth = match ? Number(match[2]) - 1 : now.getMonth();
+        const shifted = new Date(baseYear, baseMonth + delta, 1);
+        const nextKey = `${shifted.getFullYear()}-${String(shifted.getMonth() + 1).padStart(2, '0')}`;
+        state.activeMonth = nextKey;
+        if (!Array.isArray(state.months[nextKey])) state.months[nextKey] = [];
+        saveState();
+        render();
       }
 
       function calcMaxStreak(days) {
@@ -779,6 +826,9 @@
         const isCurrentMonth = state.activeMonth === defaultMonthKey;
         const todayDate = now.getDate();
 
+        elBtnCurMonth.textContent = state.activeMonth.replace('-', '.');
+        elBtnCurMonth.classList.toggle('is-away', !isCurrentMonth);
+
         elNospendCount.textContent = checkedSet.size;
         const streak = calcMaxStreak(checkedDays);
         elStreakBadge.textContent = checkedSet.size >= state.goal ? `목표 달성 · 연속 ${streak}일` : `최대 연속 ${streak}일`;
@@ -828,11 +878,15 @@
         render();
       });
 
-      elMonthSelect.addEventListener('change', () => {
-        state.activeMonth = elMonthSelect.value;
+      elBtnPrevMonth.addEventListener('click', () => shiftMonth(-1));
+      elBtnNextMonth.addEventListener('click', () => shiftMonth(1));
+      elBtnCurMonth.addEventListener('click', () => {
+        if (state.activeMonth === defaultMonthKey) return;
+        state.activeMonth = defaultMonthKey;
         if (!Array.isArray(state.months[state.activeMonth])) state.months[state.activeMonth] = [];
         saveState();
         render();
+        showToast('이번 달로 이동했습니다.');
       });
 
       // Mode Toggle
@@ -888,7 +942,7 @@
                 activeMonth: next.activeMonth || state.activeMonth,
                 months: next.months || {}
               };
-              populateMonths();
+              if (!Array.isArray(state.months[state.activeMonth])) state.months[state.activeMonth] = [];
               saveState();
               render();
               showToast('백업 데이터를 복원했습니다.');
@@ -903,7 +957,6 @@
         reader.readAsText(file);
       });
 
-      populateMonths();
       saveState();
       render();
     })();
