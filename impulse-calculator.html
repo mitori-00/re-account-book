@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>daymoro : 다시, 오늘 가계부 — 충동구매 10초 컷 계산기</title>
+  <title>daymoro : 다시, 오늘 가계부 — 지출 보류 계산기</title>
   <style>
     :root {
       --font-sans: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
@@ -540,7 +540,7 @@
             <line x1="2.5" y1="17.5" x2="21.5" y2="17.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
           </svg>
           <div class="title-group">
-            <span class="title-main">충동구매 10초 컷</span>
+            <span class="title-main">지출 보류 계산기</span>
             <span class="title-sub">다시, 오늘 가계부</span>
           </div>
         </div>
@@ -628,7 +628,7 @@
     <!-- Footer -->
     <div class="footer">
       <span class="signature">daymoro — Quiet Place for your day, and all your tomorrows.</span>
-      <span class="defend-count" id="defendCount">방어 0회</span>
+      <span class="defend-count" id="defendCount">보류 0회</span>
     </div>
 
     <div class="toast" id="toast"></div>
@@ -740,7 +740,7 @@
         }
 
         elSavedTotal.textContent = `${formatNum(state.savedTotal)}원`;
-        elDefendCount.textContent = `방어 ${state.defendCount}회`;
+        elDefendCount.textContent = `보류 ${state.defendCount}회`;
       }
 
       elPrice.addEventListener('input', () => {

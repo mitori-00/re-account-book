@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>daymoro : 다시, 오늘 가계부 — 노션 임베드 링크 생성기</title>
+  <title>daymoro : 다시, 오늘 가계부 — 임베드 링크 생성</title>
   <style>
     :root {
       --font-sans: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
@@ -425,19 +425,19 @@
           <line x1="2.5" y1="17.5" x2="21.5" y2="17.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
         </svg>
         <div>
-          <h1>daymoro : 다시, 오늘 가계부 — 임베드 링크 생성기</h1>
-          <p>테마·예산·시급을 설정하면 노션 <code>/임베드</code> 전용 URL 3종이 즉시 생성됩니다.</p>
+          <h1>daymoro : 다시, 오늘 가계부 — 임베드 링크 생성</h1>
+          <p>에디션과 기본값을 입력하면 노션 <code>/임베드</code>용 URL 3종이 바로 생성됩니다.</p>
         </div>
       </div>
       <div class="top-actions">
-        <a class="nav-link" href="./index.html">← 위젯 허브</a>
+        <a class="nav-link" href="./index.html">← 위젯 미리보기</a>
         <button type="button" class="mode-btn" id="btnMode">다크 모드</button>
       </div>
     </div>
 
     <div class="grid-layout">
       <div class="panel">
-        <div class="panel-title">1. 위젯 기본값 설정</div>
+        <div class="panel-title">1. 기본값 설정</div>
 
         <div class="field">
           <label>컬러 에디션 선택</label>
@@ -515,25 +515,25 @@
 
       <div style="display:flex; flex-direction:column; gap:14px;">
         <div class="panel">
-          <div class="panel-title">2. 노션 /임베드 URL 3종</div>
+          <div class="panel-title">2. 노션 /임베드 URL</div>
           <div class="url-list">
             <div class="url-card">
               <div class="url-head">
-                <span class="url-name">위젯 1 · 예산 잔여 게이지 & 무지출 31일</span>
+                <span class="url-name">위젯 1 · 예산 · 무지출 현황</span>
                 <button type="button" class="copy-btn" data-copy="u1">URL 선택</button>
               </div>
               <input class="url-input" id="u1" type="text" readonly />
             </div>
             <div class="url-card">
               <div class="url-head">
-                <span class="url-name">위젯 2 · 충동구매 10초 컷 계산기</span>
+                <span class="url-name">위젯 2 · 지출 보류 계산기</span>
                 <button type="button" class="copy-btn" data-copy="u2">URL 선택</button>
               </div>
               <input class="url-input" id="u2" type="text" readonly />
             </div>
             <div class="url-card">
               <div class="url-head">
-                <span class="url-name">위젯 3 · 고정비·구독 D-Day 보드</span>
+                <span class="url-name">위젯 3 · 고정비 · 구독 일정</span>
                 <button type="button" class="copy-btn" data-copy="u3">URL 선택</button>
               </div>
               <input class="url-input" id="u3" type="text" readonly />
@@ -543,9 +543,9 @@
 
         <div class="panel">
           <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-            <div class="panel-title">3. 실시간 미리보기</div>
+            <div class="panel-title">3. 미리보기</div>
             <div class="preview-tabs" id="previewTabs">
-              <button type="button" class="tab-btn active" data-tab="pair">위젯 1·2 2단 정렬</button>
+              <button type="button" class="tab-btn active" data-tab="pair">2단 정렬</button>
               <button type="button" class="tab-btn" data-tab="w1">위젯 1</button>
               <button type="button" class="tab-btn" data-tab="w2">위젯 2</button>
               <button type="button" class="tab-btn" data-tab="w3">위젯 3</button>
