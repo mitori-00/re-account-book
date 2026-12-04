@@ -571,7 +571,7 @@
       <!-- Price Input -->
       <div class="input-card">
         <div class="price-row">
-          <span class="price-label">지금 사고 싶은 금액</span>
+          <span class="price-label">검토 중인 지출 금액</span>
           <div class="price-input-wrap">
             <input id="inputPrice" class="price-input" type="text" inputmode="numeric" value="45,000" aria-label="사고 싶은 금액" />
             <span class="price-unit">원</span>
@@ -588,9 +588,9 @@
       <!-- Result KPIs -->
       <div class="kpi-grid">
         <div class="kpi-card">
-          <span class="kpi-label">내 시간으로 환산하면</span>
+          <span class="kpi-label">환산 노동 시간</span>
           <span class="kpi-value" id="kpiHours">3시간 0분</span>
-          <span class="kpi-sub" id="kpiDays">하루 근무(8h)의 37.5%</span>
+          <span class="kpi-sub" id="kpiDays">일 8시간 근무 기준 37.5%</span>
         </div>
         <div class="kpi-card">
           <span class="kpi-label">월 저축 목표 비중</span>
@@ -602,13 +602,13 @@
       <!-- Pause Verdict & Action -->
       <div class="verdict-card">
         <div class="verdict-top">
-          <span class="verdict-badge" id="verdictBadge">잠깐 숨 고르기</span>
-          <span class="saved-total">누적 방어 <strong id="savedTotal">0원</strong></span>
+          <span class="verdict-badge" id="verdictBadge">지출 보류 검토</span>
+          <span class="saved-total">누적 절감액 <strong id="savedTotal">0원</strong></span>
         </div>
-        <p class="verdict-text" id="verdictText">3시간의 집중력을 쏟아야 버는 금액이에요. 오늘 하루만 장바구니에 두고 내일 다시 볼까요?</p>
+        <p class="verdict-text" id="verdictText">3시간 0분의 근무 시간에 해당하는 금액입니다. 하루 보류 후 다시 검토해 보세요.</p>
         <div class="action-row">
-          <button type="button" class="primary-btn" id="btnDefend">오늘 참았어요 (+방어 기록)</button>
-          <button type="button" class="ghost-btn" id="btnCooldown">10초 멈춤</button>
+          <button type="button" class="primary-btn" id="btnDefend">지출 보류 기록 (+절감)</button>
+          <button type="button" class="ghost-btn" id="btnCooldown">10초 보류</button>
         </div>
       </div>
 
@@ -717,7 +717,7 @@
         const savingPct = ((price / saving) * 100).toFixed(1);
 
         elKpiHours.textContent = hrs > 0 ? `${hrs}시간 ${mins}분` : `${mins}분`;
-        elKpiDays.textContent = `하루 근무(8h)의 ${workDayPct}%`;
+        elKpiDays.textContent = `일 8시간 근무 기준 ${workDayPct}%`;
         elKpiSavingPct.textContent = `${savingPct}%`;
         elKpiSavingLeft.textContent = `월 저축 ${formatNum(saving)}원 기준`;
 
@@ -726,17 +726,17 @@
         elVerdictBadge.classList.toggle('is-warn', isHeavy);
 
         if (price === 0) {
-          elVerdictBadge.textContent = '마음의 여백';
-          elVerdictText.textContent = '사고 싶은 금액을 입력하면, 내 노동 시간과 저축 비중으로 차분히 환산해 드려요.';
+          elVerdictBadge.textContent = '금액 입력 대기';
+          elVerdictText.textContent = '검토 중인 금액을 입력하면 환산 노동 시간과 월 저축 목표 비중을 즉시 계산합니다.';
         } else if (isHeavy) {
-          elVerdictBadge.textContent = '72시간 보류 추천';
-          elVerdictText.textContent = `월 저축 목표의 ${savingPct}%에 해당하는 큰 지출이에요. 3일 뒤에도 꼭 필요하다면 그때 결제해도 늦지 않아요.`;
+          elVerdictBadge.textContent = '72시간 보류 권장';
+          elVerdictText.textContent = `월 저축 목표의 ${savingPct}%에 해당하는 지출입니다. 72시간 보류 후 재검토를 권장합니다.`;
         } else if (hrs >= 2) {
-          elVerdictBadge.textContent = '잠깐 숨 고르기';
-          elVerdictText.textContent = `${hrs}시간 ${mins}분의 집중력을 쏟아야 버는 금액이에요. 오늘 하루만 장바구니에 두고 내일 다시 볼까요?`;
+          elVerdictBadge.textContent = '지출 보류 검토';
+          elVerdictText.textContent = `${hrs}시간 ${mins}분의 근무 시간에 해당하는 금액입니다. 하루 보류 후 다시 검토해 보세요.`;
         } else {
-          elVerdictBadge.textContent = '가벼운 소비 점검';
-          elVerdictText.textContent = '부담이 크진 않지만, 이번 주 비슷한 소액 결제가 쌓이고 있지 않은지 한 번만 떠올려 보세요.';
+          elVerdictBadge.textContent = '소액 지출 점검';
+          elVerdictText.textContent = '단건 부담은 낮으나 반복되는 소액 지출이 월 예산에 영향을 줄 수 있습니다. 10초만 점검해 보세요.';
         }
 
         elSavedTotal.textContent = `${formatNum(state.savedTotal)}원`;
@@ -778,7 +778,7 @@
 
       document.getElementById('btnDefend').addEventListener('click', () => {
         if (state.price <= 0) {
-          showToast('먼저 금액을 입력해 주세요');
+          showToast('먼저 금액을 입력해 주세요.');
           return;
         }
         state.savedTotal += state.price;
@@ -787,7 +787,7 @@
         state.price = 0;
         saveState();
         render();
-        showToast(`${formatNum(defended)}원 충동구매 방어 완료!`);
+        showToast(`${formatNum(defended)}원 지출 보류가 기록되었습니다.`);
       });
 
       // 10-second calm cooldown timer
@@ -795,16 +795,16 @@
       elBtnCooldown.addEventListener('click', () => {
         if (cooldownTimer) return;
         let sec = 10;
-        elBtnCooldown.textContent = `${sec}초 호흡 중...`;
+        elBtnCooldown.textContent = `보류 대기 ${sec}초`;
         cooldownTimer = setInterval(() => {
           sec -= 1;
           if (sec <= 0) {
             clearInterval(cooldownTimer);
             cooldownTimer = null;
-            elBtnCooldown.textContent = '10초 멈춤';
-            showToast('10초 완료! 지금도 정말 필요한가요?');
+            elBtnCooldown.textContent = '10초 보류';
+            showToast('10초 보류가 완료되었습니다. 지금도 필요한 지출인지 확인해 보세요.');
           } else {
-            elBtnCooldown.textContent = `${sec}초 호흡 중...`;
+            elBtnCooldown.textContent = `보류 대기 ${sec}초`;
           }
         }, 1000);
       });
@@ -829,7 +829,7 @@
         a.download = `daymoro-impulse-calculator-${activeTheme}.json`;
         a.click();
         URL.revokeObjectURL(url);
-        showToast('JSON 백업 파일을 저장했어요');
+        showToast('JSON 백업 파일을 저장했습니다.');
       });
 
       document.getElementById('btnImport').addEventListener('click', () => elFileImport.click());
@@ -853,12 +853,12 @@
               };
               saveState();
               render();
-              showToast('백업 데이터를 복원했어요');
+              showToast('백업 데이터를 복원했습니다.');
             } else {
-              showToast('올바른 백업 파일이 아니에요');
+              showToast('올바른 백업 파일 형식이 아닙니다.');
             }
           } catch (_) {
-            showToast('JSON 파일을 읽지 못했어요');
+            showToast('JSON 파일을 읽을 수 없습니다.');
           }
           elFileImport.value = '';
         };

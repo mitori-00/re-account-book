@@ -583,7 +583,7 @@
       <div class="budget-box" style="margin-top: 10px;">
         <div class="budget-top">
           <div>
-            <div class="remaining-label" id="remainingLabel">남은 생활비 예산</div>
+            <div class="remaining-label" id="remainingLabel">잔여 생활비 예산</div>
             <div class="remaining-value" id="remainingVal">800,000원</div>
           </div>
           <span class="percent-pill" id="percentPill">잔여 100%</span>
@@ -607,7 +607,7 @@
       <div class="nospend-section" style="margin-top: 11px;">
         <div class="section-row">
           <div class="section-title">
-            <span>무지출 데이</span>
+            <span>무지출 기록</span>
             <select id="monthSelect" class="month-select" aria-label="월 선택"></select>
           </div>
           <div class="nospend-meta">
@@ -760,7 +760,7 @@
           elGaugeFill.style.width = '100%';
           elGaugeFill.classList.add('is-warn');
         } else {
-          elRemainingLabel.textContent = '남은 생활비 예산';
+          elRemainingLabel.textContent = '잔여 생활비 예산';
           elRemainingVal.textContent = formatKRW(remaining);
           elRemainingVal.classList.remove('is-over');
           elPercentPill.textContent = `잔여 ${clampedPct}%`;
@@ -847,7 +847,7 @@
         state.months[state.activeMonth] = [];
         saveState();
         render();
-        showToast(`${state.activeMonth} 무지출 기록을 초기화했어요`);
+        showToast(`${state.activeMonth} 무지출 기록을 초기화했습니다.`);
       });
 
       // JSON Export
@@ -865,7 +865,7 @@
         a.download = `daymoro-budget-nospend-${activeTheme}.json`;
         a.click();
         URL.revokeObjectURL(url);
-        showToast('JSON 백업 파일을 저장했어요');
+        showToast('JSON 백업 파일을 저장했습니다.');
       });
 
       // JSON Import
@@ -891,12 +891,12 @@
               populateMonths();
               saveState();
               render();
-              showToast('백업 데이터를 복원했어요');
+              showToast('백업 데이터를 복원했습니다.');
             } else {
-              showToast('올바른 백업 파일이 아니에요');
+              showToast('올바른 백업 파일 형식이 아닙니다.');
             }
           } catch (_) {
-            showToast('JSON 파일을 읽지 못했어요');
+            showToast('JSON 파일을 읽을 수 없습니다.');
           }
           elFileImport.value = '';
         };

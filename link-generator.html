@@ -426,7 +426,7 @@
         </svg>
         <div>
           <h1>daymoro : 다시, 오늘 가계부 — 임베드 링크 생성기</h1>
-          <p>테마·예산·시급을 입력하면 노션 <code>/임베드</code> 전용 URL 3종을 즉시 생성해요.</p>
+          <p>테마·예산·시급을 설정하면 노션 <code>/임베드</code> 전용 URL 3종이 즉시 생성됩니다.</p>
         </div>
       </div>
       <div class="top-actions">
@@ -437,7 +437,7 @@
 
     <div class="grid-layout">
       <div class="panel">
-        <div class="panel-title">1. 나만의 위젯 설정</div>
+        <div class="panel-title">1. 위젯 기본값 설정</div>
 
         <div class="field">
           <label>컬러 에디션 선택</label>
@@ -471,7 +471,7 @@
 
         <div class="field">
           <label for="baseUrl">배포 도메인 경로 (GitHub Pages / Vercel)</label>
-          <input id="baseUrl" type="text" placeholder="배포된 주소를 입력하세요 (예: /widget/)" value="./" />
+          <input id="baseUrl" type="text" placeholder="배포 도메인 경로 입력 (예: /widget/)" value="./" />
         </div>
 
         <div class="two-col">
@@ -744,7 +744,7 @@
           if (!input) return;
           input.focus();
           input.select();
-          showToast('URL이 선택되었어요 (Cmd/Ctrl+C로 복사)');
+          showToast('URL이 선택되었습니다. (Cmd/Ctrl+C로 복사)');
         });
       });
 
